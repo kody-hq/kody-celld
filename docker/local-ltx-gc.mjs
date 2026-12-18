@@ -204,7 +204,7 @@ export function planLocalLtxGc(rows, { nowMs, graceMs, pageableBytes = Infinity 
 			kept.push({ scope: cell, reason: `restore would change from "${changed[0]}" to "${changed[1]}"` })
 			continue
 		}
-		remove.push(...covered)
+		for (const f of covered) remove.push(f)
 	}
 	remove.sort((a, b) => (a.key < b.key ? -1 : 1))
 	return {
