@@ -85,6 +85,20 @@ describe('local LTX cleanup (#179)', () => {
 		assert.throws(() => planRestore(gap), /non-contiguous/)
 	})
 
+	it('plans a cell with many covered L0 objects without overflowing the call stack (#202)', () => {
+		const count = 200_000
+		const rows = []
+		for (let i = 1; i <= count; i++) {
+			const key = ltx('big', 1, 0, BigInt(i), BigInt(i))
+			rows.push({ key, modifiedMs: old, bytes: 100, ...parseLtxKey(key) })
+		}
+		const cover = ltx('big', 1, 1, 1n, BigInt(count))
+		rows.push({ key: cover, modifiedMs: old, bytes: 100, ...parseLtxKey(cover) })
+		const plan = planLocalLtxGc(rows, { nowMs: now, graceMs: day })
+		assert.equal(plan.delete.length, count)
+		assert.deepEqual(plan.kept, [])
+	})
+
 	it('deletes only L0 objects covered by an L1+ object older than the grace; dry-run changes nothing', () => {
 		const path = makeStore([
 			...l0s('a', 3, 1, 10),
